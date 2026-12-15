@@ -1,0 +1,47 @@
+
+Horizontal {
+    height: 1fr;
+}
+
+#tree {
+    width: 52%;
+    min-width: 34;
+    border-right: solid $panel;
+    padding: 0 1;
+}
+
+#detail-pane {
+    width: 1fr;
+    padding: 0 2;
+}
+
+#detail {
+    width: auto;
+}
+
+#chart {
+    display: none;
+    height: 40%;
+    min-height: 12;
+    border-top: solid $panel;
+    padding: 0 1;
+}
+
+#status {
+    height: 1;
+    padding: 0 1;
+    background: $panel;
+    color: $text-muted;
+}
+
+#summary-pane {
+    display: none;
+    height: 40%;
+    min-height: 12;
+    border-top: solid $panel;
+    padding: 0 1;
+}
+
+#summary {
+    width: auto;
+}

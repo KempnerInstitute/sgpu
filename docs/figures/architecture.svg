@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 432" width="980" height="432"
+     role="img" aria-labelledby="title desc">
+  <title id="title">sgpu scope's module tiers</title>
+  <desc id="desc">Two sources feed the collectors, which feed the render layer. A policy tier
+  above supplies what to measure and how to grade it. Three leaf modules are imported by
+  everything and import nothing. Three import directions are forbidden and asserted by
+  tests/scope/test_layering.py: collectors must not import render, render must not query
+  Prometheus, and render must not name the scheduler or the storage format.</desc>
+
+
+  <style>
+    .bg    { fill: #ffffff; }
+    .tier  { rx: 10; stroke-width: 1.5; }
+    .src   { fill: #fef3c7; stroke: #f0b429; }
+    .coll  { fill: #dbeafe; stroke: #6aa9f4; }
+    .pol   { fill: #ede9fe; stroke: #a78bfa; }
+    .rend  { fill: #dcfce7; stroke: #5fce8f; }
+    .leaf  { fill: #f1f5f9; stroke: #b6c2cf; }
+    .lbl   { font: 700 13px "DejaVu Sans", Verdana, sans-serif; fill: #0f172a;
+             letter-spacing: .06em; }
+    .sub   { font: 400 12px "DejaVu Sans", Verdana, sans-serif; fill: #334155; }
+    .chip  { font: 400 12px "DejaVu Sans Mono", Consolas, monospace; fill: #1e293b; }
+    .edge  { stroke: #64748b; stroke-width: 1.6; fill: none; }
+    .elbl  { font: 400 10.5px "DejaVu Sans", Verdana, sans-serif; fill: #475569;
+             letter-spacing: .05em; }
+    .nope  { font: 400 11.5px "DejaVu Sans", Verdana, sans-serif; fill: #b4232a; }
+    .x     { stroke: #b4232a; stroke-width: 1.6; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="980" height="432"/>
+
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="tier pol" x="196" y="16" width="768" height="62"/>
+  <text class="lbl" x="212" y="38">POLICY</text>
+  <text class="sub" x="212" y="56">what to measure, and how to grade it</text>
+  <text class="chip" x="470" y="42">config · metrics · job_eff · source</text>
+  <text class="sub" x="470" y="60">thresholds, bands, which exporter wins</text>
+
+  <rect class="tier src" x="16" y="120" width="164" height="152"/>
+  <text class="lbl" x="30" y="143">SOURCES</text>
+  <text class="chip" x="30" y="170">sacct · squeue</text>
+  <text class="sub" x="30" y="187">the job, and its</text>
+  <text class="sub" x="30" y="202">AdminComment</text>
+  <text class="chip" x="30" y="230">Prometheus</text>
+  <text class="sub" x="30" y="247">DCGM · NVML ·</text>
+  <text class="sub" x="30" y="262">cgroup exporters</text>
+
+  <rect class="tier coll" x="252" y="120" width="352" height="152"/>
+  <text class="lbl" x="268" y="143">COLLECT</text>
+  <text class="sub" x="268" y="160">one column set, whichever exporter answered</text>
+  <text class="chip" x="268" y="186">jobstats   cpu       nvml        dcgm</text>
+  <text class="chip" x="268" y="206">slurm      running   timeseries  rows</text>
+  <text class="chip" x="268" y="226">extra_metric          job_ave_stats</text>
+  <text class="sub" x="268" y="254">builds JobRow</text>
+
+  <rect class="tier rend" x="676" y="120" width="288" height="152"/>
+  <text class="lbl" x="692" y="143">RENDER</text>
+  <text class="sub" x="692" y="160">tables, CSV, terminal charts</text>
+  <text class="chip" x="692" y="188">report · plot</text>
+  <text class="sub" x="692" y="214">reads JobRow and the bands.</text>
+  <text class="sub" x="692" y="230">Never asks where a number</text>
+  <text class="sub" x="692" y="246">came from.</text>
+
+  <rect class="tier leaf" x="16" y="308" width="948" height="52"/>
+  <text class="lbl" x="30" y="331">LEAVES</text>
+  <text class="chip" x="112" y="331">errors · models · units</text>
+  <text class="sub" x="312" y="331">imported by every tier above, and importing nothing from the package themselves</text>
+
+  <line class="edge" x1="180" y1="196" x2="246" y2="196" marker-end="url(#ah)"/>
+  <text class="elbl" x="184" y="188">SELECTS</text>
+
+  <line class="edge" x1="604" y1="196" x2="670" y2="196" marker-end="url(#ah)"/>
+  <text class="elbl" x="610" y="188">JobRow</text>
+
+  <line class="edge" x1="376" y1="78" x2="376" y2="114" marker-end="url(#ah)"/>
+  <text class="elbl" x="384" y="100">SOURCE, METRICS</text>
+
+  <line class="edge" x1="812" y1="78" x2="812" y2="114" marker-end="url(#ah)"/>
+  <text class="elbl" x="820" y="100">BANDS, COLORS</text>
+
+  <line class="x" x1="640" y1="286" x2="654" y2="300"/>
+  <line class="x" x1="654" y1="286" x2="640" y2="300"/>
+  <text class="nope" x="664" y="298">render never collects, and never queries Prometheus</text>
+
+  <line class="x" x1="228" y1="286" x2="242" y2="300"/>
+  <line class="x" x1="242" y1="286" x2="228" y2="300"/>
+  <text class="nope" x="252" y="298">no collector imports render</text>
+
+  <line class="x" x1="18" y1="376" x2="30" y2="388"/>
+  <line class="x" x1="30" y1="376" x2="18" y2="388"/>
+  <text class="nope" x="40" y="387">render never names the scheduler or the storage format</text>
+  <text class="sub" x="16" y="410">Every one of these is asserted by tests/scope/test_layering.py.</text>
+</svg>

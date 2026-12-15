@@ -1,0 +1,39 @@
+[query]
+timezone = "UTC"
+
+[paths]
+base = "/scratch/sgpu/sweep"
+db = "/srv/sgpu/store/idle.sqlite3"
+db_replicas = ["/scratch/sgpu/store/idle.sqlite3"]
+
+[store]
+load_timeout = 240
+mode = "0640"
+
+[mail]
+recipients_file = "/srv/sgpu/etc/recipients.toml"
+unknown_recipients = "/srv/sgpu/etc/unknown_recipients.toml"
+from_address = "hpc-notices@example.org"
+reply_to = "hpc-help@example.org"
+transport = "sendmail"
+sendmail = "/usr/sbin/sendmail"
+template = "email_template.txt"
+html_template = "email_template.html"
+template_metrics = ["CPU%", "GPU%", "SM_ACT%", "TENSOR%"]
+copy_email = "hpc-notices-archive@example.org"
+run = "latest"
+notify = "decided"
+
+[mail.only]
+partitions = ["gpu", "gpu_long"]
+accounts = []
+users = []
+
+[mail.never]
+partitions = []
+accounts = []
+users = []
+
+[operator]
+users = ["svc-sgpu"]
+groups = []

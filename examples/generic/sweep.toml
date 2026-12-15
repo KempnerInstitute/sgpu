@@ -1,0 +1,31 @@
+[sweep]
+partitions = ["gpu", "gpu_long"]
+window = "3h"
+min_elapsed = "30m"
+min_idle = "3h"
+idle_gpus = "all"
+workers = 8
+
+[query]
+timezone = "UTC"
+
+[paths]
+base = "/scratch/sgpu/sweep"
+db = "/srv/sgpu/store/idle.sqlite3"
+db_replicas = ["/scratch/sgpu/store/idle.sqlite3"]
+
+[store]
+load_timeout = 240
+mode = "0640"
+
+[kill]
+labels = ["wasteful"]
+
+[mail]
+recipients_file = "/srv/sgpu/etc/recipients.toml"
+unknown_recipients = "/srv/sgpu/etc/unknown_recipients.toml"
+test_email = "hpc-admin@example.org"
+
+[operator]
+users = ["svc-sgpu"]
+groups = []

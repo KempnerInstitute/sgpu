@@ -1,0 +1,14 @@
+[view]
+window = "1h"
+step = 0
+all_metrics = false
+
+[select]
+mode = "running"
+partition = ""
+account = ""
+user = ""
+all_users = false
+min_elapsed = "30m"
+timeout = 0.0
+workers = 8

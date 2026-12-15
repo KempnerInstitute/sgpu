@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use sgpu in your research, please cite it as below."
+title: "sgpu: Slurm GPU telemetry for job efficiency, idle GPU detection, and measurement archiving"
+abstract: "sgpu measures how Slurm jobs use their GPUs. It reads GPU telemetry from Prometheus (DCGM or NVML exporters) and job records from Slurm, and turns them into per-job efficiency reports, per-scrape time series, an archive of finished jobs, and a terminal or HTML view. Its scope command grew out of jobscope (https://github.com/KempnerInstitute/jobscope, https://pypi.org/project/jobscope/)."
+authors:
+  - name: "Kempner Institute for the Study of Natural and Artificial Intelligence at Harvard University"
+    affiliation: "Harvard University"
+    email: "kempner_hpc_cluster@harvard.edu"
+version: "0.1.0"
+date-released: "2026-12-11"
+url: "https://github.com/KempnerInstitute/sgpu"
+repository-code: "https://github.com/KempnerInstitute/sgpu"
+license: MIT
+type: software
+keywords:
+  - slurm
+  - hpc
+  - gpu
+  - gpu-utilization
+  - job-efficiency
+  - telemetry
+  - dcgm
+  - nvml
+  - prometheus
+references:
+  - type: software
+    title: "jobscope"
+    authors:
+      - name: "Kempner Institute for the Study of Natural and Artificial Intelligence at Harvard University"
+    url: "https://pypi.org/project/jobscope/"
+    repository-code: "https://github.com/KempnerInstitute/jobscope"

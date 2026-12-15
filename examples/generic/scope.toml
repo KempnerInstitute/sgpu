@@ -1,0 +1,85 @@
+[prometheus]
+url = "https://prometheus.example.org"
+sampling_period = 60
+max_queries_per_second = 50
+query_burst = 200
+
+[site]
+host_label = "host"
+jobid_label = "jobid"
+gpu_job_join = "nvidia_gpu_jobId"
+cgroup_selector = "step='',task=''"
+cluster_label = ""
+
+[defaults]
+days = 1
+state = "completed"
+min_elapsed = "30m"
+running_min_elapsed = "30m"
+verdict_window = "3h"
+workers = 8
+timeout = 60
+max_time = "0s"
+worst_jobs = 3
+long_running = "3h"
+max_running_jobs = 2000
+
+[gpu]
+source = ["jobstats", "dcgm", "nvml"]
+
+[host]
+source = ["jobstats", "cgroup", "slurm"]
+
+[metrics]
+summary = ["sm_act", "tensor", "dram", "power", "temp_c", "tempmax_c"]
+timeseries = ["gpu", "sm_act", "tensor", "dram", "power"]
+extended = "all"
+
+[thresholds]
+edges = [2, 10, 20, 40]
+power_w = 100
+
+[thresholds.summary.wasteful]
+default = 2
+
+[thresholds.timeslice.wasteful]
+default = 2
+
+[eff]
+vote = ["gpu", "sm_act", "tensor", "dram", "cpu"]
+
+[eff.ceiling]
+cpu = "inefficient"
+
+[eff.corroborate]
+gpu = { sm_act = 0.1 }
+
+[report]
+sections = ["problems", "metrics", "efficiency"]
+legend = "short"
+verify_windows = ["2h", "30m"]
+
+[plot]
+metrics = ["gpu", "DUTY%", "gmem", "sm_act", "occ", "tensor", "dram"]
+palette = [196, 46, 33, 208, 201, 51, 226, 129, 244, 39]
+max_rows = 40
+panels = 12
+
+[colors]
+wasteful = "red"
+inefficient = "red"
+improvement = "yellow"
+average = "green"
+good = "green"
+long_running = "bright_red"
+
+[store]
+timeout = 5
+
+[[store.location]]
+path = "/srv/sgpu/store"
+access = "read-write"
+
+[[store.location]]
+path = "/scratch/sgpu/store"
+access = "read"

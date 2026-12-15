@@ -1,0 +1,38 @@
+[sweep]
+partitions = ["gpu", "gpu_long"]
+window = "3h"
+min_elapsed = "30m"
+min_idle = "3h"
+idle_gpus = "all"
+workers = 8
+
+[query]
+timezone = "UTC"
+
+[paths]
+base = "/scratch/sgpu/sweep"
+db = "/srv/sgpu/store/idle.sqlite3"
+db_replicas = ["/scratch/sgpu/store/idle.sqlite3"]
+
+[store]
+load_timeout = 240
+mode = "0640"
+
+[kill]
+max_kills = 20
+labels = ["wasteful"]
+run = "latest"
+
+[kill.only]
+partitions = ["gpu"]
+accounts = []
+users = []
+
+[kill.never]
+partitions = []
+accounts = ["hpc-staff"]
+users = []
+
+[operator]
+users = ["svc-sgpu"]
+groups = []

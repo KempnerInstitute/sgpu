@@ -1,0 +1,21 @@
+Subject: [sgpu sweep] ${COUNT} idle GPU ${JOB_WORD} of yours
+
+Hello ${USER},
+
+This is an automated message from sgpu sweep, which acts on GPU
+measurements taken by sgpu scope.
+
+${OUTCOME}
+
+Below, ${COUNT} of your jobs held a GPU that stayed idle for longer than the
+minimum idle time set for this cluster, confirmed by two independent checks.
+The figures are means over the measurement window, and the line under each
+job is the reason it was judged idle:
+
+${JOBS}
+
+You can check any of these yourself:
+
+    $$ sgpu scope -j <jobid>
+
+If you need help, or if this reading is wrong, reply to this message.

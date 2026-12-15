@@ -1,0 +1,33 @@
+<html>
+  <body style="font-family:sans-serif;font-size:14px;line-height:1.45;color:#222">
+
+    <p>Hello ${USER},</p>
+
+    <p>This is an automated message from sgpu sweep, which acts on measurements taken by
+       <a href="https://github.com/KempnerInstitute/sgpu">sgpu scope</a>.</p>
+
+    <p>${OUTCOME}</p>
+
+    <p>Below, ${COUNT} of your jobs held a GPU that stayed idle for longer than the minimum
+       idle time set for this cluster, confirmed by two independent checks. The figures are
+       means over the measurement window, and the line under each job is the reason it was
+       judged idle:</p>
+
+    ${JOBS_TABLE}
+
+    <p>You can check any of these yourself:</p>
+
+<pre style="margin:8px 0;padding:8px 12px;background:#f5f5f5;border-left:3px solid #bbb;
+            font-family:monospace;font-size:13px;white-space:pre;overflow-x:auto"
+>$$ sgpu scope -j &lt;jobid&gt;</pre>
+
+    <p>sgpu is added to your path the first time you run it. Until then it is in
+       <code style="font-family:monospace;font-size:13px"
+       >/n/holylfs06/LABS/&lt;lab&gt;/Everyone/cluster_scripts/bin/</code></p>
+
+    <p>If you need further assistance, file a ticket at
+       <a href="mailto:rchelp@rc.fas.harvard.edu">rchelp@rc.fas.harvard.edu</a>
+       or come to Kempner Office Hours.</p>
+
+  </body>
+</html>

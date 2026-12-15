@@ -1,0 +1,39 @@
+  User:      alice
+  Account:   kempner_demo_lab
+  Partition: kempner_h100
+  Select:    1 job ID(s)
+  Source:    CPU% MEM% GPU% GMEM_GB GMEM_TOTAL_GB <- jobstats;  SM_ACT% TENSOR% DRAM% POWER_W <- dcgm
+  Sampled:   GPU metrics averaged over each job's whole runtime
+JOBID        USER         STATE     NODE  CPU%   MEM%   #GPU  GPU%   GMEM%   SM_ACT%  TENSOR%  DRAM%   POWER_W  RUNTIME      PARTITION        GPU_TYPE
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+44209973     alice        COMPLETED 1     47     52     1     56     5       2.3      0.8      0.8     184      00:07:00     kempner_eng      H200
+Store: nothing archived for the 1 GPU job(s) here; all measured online (sgpu-store, sgpu_scope_db_bak)
+
+1. Summary by metric
+--------------------------------------------------------------------------------------------------------------------------------
+METRIC   USED               JOBS  GOOD  OK  BAD  BANDS
+CPU%     0.4h (47%)         1     1     0   0    ░
+MEM%     1.9GBh (52%)       1     1     0   0    ░
+GPU%     0.1h (56%)         1     1     0   0    ░
+GMEM%    <0.1h (5%)         1     0     0   1    █
+SM_ACT%  <0.1h (2%)         1     0     0   1    █
+TENSOR%  <0.1h (1%)         1     0     0   1    █
+DRAM%    <0.1h (1%)         1     0     0   1    █
+POWER_W  0.1h (100% >100W)  1     1     0   0    ░
+  Averaged over this job's whole runtime. Banded by GOOD above 20%, OK above 10%, BAD otherwise; with a 100 W floor for POWER_W.
+  --explain says how to read the columns and the bands.
+
+2. Average efficiency  (filled = used, gray = idle)
+---------------------------------------------------
+  bars are the USED share above, averaged over the
+    job's whole runtime
+     CPU%   47%  ████████████████░░░░░░░░░░░░░░░░░░
+     MEM%   52%  ██████████████████░░░░░░░░░░░░░░░░
+     GPU%   56%  ███████████████████░░░░░░░░░░░░░░░
+    GMEM%    5%  ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  SM_ACT%    2%  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  TENSOR%    1%  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    DRAM%    1%  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+
+Graded by best of GPU%, SM_ACT%, TENSOR%, DRAM%, CPU% (CPU% can vote no higher than inefficient; POWER_W lowers it below the floor).
+Efficiency: good (>40%)

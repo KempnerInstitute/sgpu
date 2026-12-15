@@ -1,0 +1,46 @@
+[prometheus]
+site_prom_config_path = "/usr/local/bin"
+sampling_period = 60
+
+[site]
+host_label = "host"
+jobid_label = "jobid"
+gpu_job_join = "nvidia_gpu_jobId"
+cluster_label = "slurm_cluster"
+
+[defaults]
+min_elapsed = "30m"
+verdict_window = "180m"
+
+[thresholds]
+edges = [2, 10, 20, 40]
+
+[thresholds.summary.wasteful]
+default = 2
+
+[thresholds.timeslice.wasteful]
+default = 2
+
+[eff]
+vote = ["gpu", "sm_act", "tensor", "dram", "cpu"]
+
+[eff.floor.power]
+default = 100
+
+[eff.ceiling]
+cpu = "inefficient"
+
+[store]
+timeout = 5
+
+[[store.location]]
+path = "/n/holystore01/LABS/<lab>/Everyone/sgpu/store"
+access = "read-write"
+
+[[store.location]]
+path = "/n/holylfs06/LABS/<lab>/Everyone/sgpu/store"
+access = "read"
+
+[[store.location]]
+path = "/n/netscratch/<lab>/Everyone/sgpu/store"
+access = "read"

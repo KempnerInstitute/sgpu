@@ -1,0 +1,39 @@
+[health]
+refuse_on_maint_reservation = true
+maint_grace = "60m"
+max_disrupted_share = 0.30
+max_unhealthy_nodes_share = 0.20
+max_silent_nodes_share = 0.10
+min_series_ratio = 0.80
+max_zero_power_share = 0.50
+min_coverage = 0.50
+max_confirmed_share = 0.50
+max_history_jump = 3.0
+min_history_runs = 5
+max_slurm_latency_s = 10.0
+max_agent_queue = 1000
+max_sched_cycle_s = 10.0
+required_checks = []
+
+[health.gpu_long]
+max_confirmed_share = 0.30
+
+[health.status]
+url = "https://status.example.org"
+timeout_s = 10
+refuse_on = ["PARTIALOUTAGE", "MINOROUTAGE", "MAJOROUTAGE", "UNDERMAINTENANCE"]
+required = false
+
+[[health.status.components]]
+name = "Slurm scheduler"
+
+[[health.status.components]]
+name = "GPU compute nodes"
+partitions = ["gpu", "gpu_long"]
+
+[[health.status.components]]
+name = "Scratch filesystem"
+refuse_on = ["PARTIALOUTAGE", "MAJOROUTAGE"]
+
+[[health.status.components]]
+name = "Cluster network"

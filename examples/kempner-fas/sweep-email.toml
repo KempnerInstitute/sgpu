@@ -1,0 +1,43 @@
+[paths]
+base = "/n/netscratch/<lab>/Lab/sgpu/idle_sweep"
+db = "/n/holystore01/LABS/<lab>/Everyone/sgpu/store/idle.sqlite3"
+db_replicas = [
+    "/n/holylfs06/LABS/<lab>/Everyone/sgpu/store/idle.sqlite3",
+    "/n/netscratch/<lab>/Everyone/sgpu/store/idle.sqlite3",
+]
+
+[store]
+load_timeout = 240
+mode = "0640"
+
+[mail]
+recipients_file = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/recipients.toml"
+unknown_recipients = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/unknown_recipients.toml"
+from_address = "kempner-cluster-notices@example.org"
+reply_to = "kempner-cluster-help@example.org"
+transport = "oauth"
+oauth_credentials = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/o365-secret.toml"
+oauth_token_cache = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/o365-token.json"
+template = "email_template.txt"
+copy_email = "kempner-cluster-archive@example.org"
+run = "latest"
+notify = "wasteful"
+
+[mail.only]
+partitions = [
+    "kempner",
+    "kempner_dev",
+    "kempner_eng",
+    "kempner_h100",
+    "kempner_h100_priority",
+    "kempner_h100_priority2",
+    "kempner_h200",
+    "kempner_h200_priority",
+    "kempner_priority",
+    "kempner_rtx",
+    "kempner_rtx_priority",
+]
+users = []
+
+[mail.never]
+users = []

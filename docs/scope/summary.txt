@@ -1,0 +1,45 @@
+  User:      alice
+  Account:   (all accounts)
+  Partition: kempner_eng
+  Select:    last 1 day, completed
+  Window:    2026-09-03 12:45 .. 2026-09-04 12:45
+  Source:    CPU% MEM% GPU% GMEM_GB GMEM_TOTAL_GB <- jobstats;  SM_ACT% TENSOR% DRAM% POWER_W <- dcgm
+  Sampled:   GPU metrics averaged over each job's whole runtime
+JOBID        USER         STATE     NODE  CPU%   MEM%   #GPU  GPU%   GMEM%   SM_ACT%  TENSOR%  DRAM%   POWER_W  RUNTIME      PARTITION        GPU_TYPE
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+44209971     alice        COMPLETED 1     11     0      1     -      -       58.6     5.8      12.2    106      00:00:29     kempner_eng      H200
+44209972     alice        COMPLETED 1     52     38     -     -      -       -        -        -       -        00:02:40     kempner_eng      -
+44209973     alice        COMPLETED 1     47     52     1     56     5       2.3      0.8      0.8     184      00:07:00     kempner_eng      H200
+Used/GPU-hr:                              49     41           56     5       5.9      1.1      1.5     179
+Store: nothing archived for the 2 GPU job(s) here; all measured online (sgpu-store, sgpu_scope_db_bak)
+
+1. Problem jobs
+------------------------------------
+Jobs: cpu-jobs=3  gpu-jobs=1  gpus=1
+
+2. Summary by metric
+--------------------------------------------------------------------------------------------------------------------------------
+METRIC   USED              JOBS  GOOD  OK  BAD  BANDS
+CPU%     1.2h (49%)        3     2     1   0    ░░▒
+MEM%     6.3GBh (41%)      3     2     0   1    ░░█
+GPU%     0.1h (56%)        1     1     0   0    ░
+GMEM%    <0.1h (5%)        1     0     0   1    █
+SM_ACT%  <0.1h (6%)        2     1     0   1    ░█
+TENSOR%  <0.1h (1%)        2     0     0   2    ██
+DRAM%    <0.1h (2%)        2     0     1   1    ▒█
+POWER_W  0.1h (94% >100W)  2     1     0   1    ░█
+  Averaged over each job's whole runtime, pooled by resource-time. Banded by GOOD above 20%, OK above 10%, BAD otherwise; with a
+    100 W floor for POWER_W.
+  --explain says how to read the columns and the bands.
+
+3. Average efficiency  (filled = used, gray = idle)
+---------------------------------------------------
+  bars are the USED share above, averaged over each
+    job's whole runtime
+     CPU%   49%  █████████████████░░░░░░░░░░░░░░░░░
+     MEM%   41%  ██████████████░░░░░░░░░░░░░░░░░░░░
+     GPU%   56%  ███████████████████░░░░░░░░░░░░░░░
+    GMEM%    5%  ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  SM_ACT%    6%  ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  TENSOR%    1%  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    DRAM%    2%  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░

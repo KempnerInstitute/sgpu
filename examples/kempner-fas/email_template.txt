@@ -1,0 +1,25 @@
+Subject: [Kempner AI Cluster] ${COUNT} idle GPU ${JOB_WORD} of yours
+
+Hello ${USER},
+
+This is an automated message from sgpu sweep, which acts on measurements
+taken by sgpu scope (https://github.com/KempnerInstitute/sgpu).
+
+${OUTCOME}
+
+Below, ${COUNT} of your jobs held a GPU that stayed idle for longer than the
+minimum idle time set for this cluster, confirmed by two independent checks.
+The figures are means over the measurement window, and the line under each
+job is the reason it was judged idle:
+
+${JOBS}
+
+You can check any of these yourself:
+
+    $$ sgpu scope -j <jobid>
+
+sgpu is added to your path the first time you run it. Until then it is in
+/n/holylfs06/LABS/<lab>/Everyone/cluster_scripts/bin/
+
+If you need further assistance, file a ticket at rchelp@rc.fas.harvard.edu
+or come to Kempner Office Hours.

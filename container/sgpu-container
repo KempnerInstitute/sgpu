@@ -1,0 +1,216 @@
+#!/bin/bash
+set -uo pipefail
+
+if [ -L "${BASH_SOURCE[0]}" ]; then
+    TARGET=$(readlink -f -- "${BASH_SOURCE[0]}")
+    if [ $? -ne 0 ] || [ -z "$TARGET" ]; then
+        echo "sgpu-container: could not resolve the link ${BASH_SOURCE[0]}, and nothing runs" >&2
+        exit 1
+    fi
+    HERE=$(dirname -- "$TARGET")
+else
+    HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+fi
+SITE="${SGPU_SITE:-$(dirname -- "$HERE")}"
+PROGRAM=$(basename -- "$0")
+case "$PROGRAM" in
+    sgpu-container|sgpu) ;;
+    sgpu-*) set -- "${PROGRAM#sgpu-}" "$@" ;;
+esac
+unset SGPU_DEPLOY_LOCK_FD
+SGPU_LOCK_PROBE_SECONDS=${SGPU_LOCK_PROBE_SECONDS:-15}
+if [[ ! $SGPU_LOCK_PROBE_SECONDS =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    echo "sgpu-container: SGPU_LOCK_PROBE_SECONDS needs a nonnegative number of seconds, and nothing runs" >&2
+    exit 1
+fi
+export SGPU_LOCK_PROBE_SECONDS
+for TREE in "$(dirname -- "$HERE")" "$SITE"; do
+    if [ -e "$TREE/.deploy.lock" ] || [ -L "$TREE/.deploy.lock" ] \
+            || [ -e "$TREE/DEPLOYED" ] || [ -L "$TREE/DEPLOYED" ]; then
+        if [ ! -f "$TREE/.deploy.lock" ] || [ -L "$TREE/.deploy.lock" ] \
+                || [ ! -r "$TREE/.deploy.lock" ] \
+                || ! exec {SGPU_DEPLOY_LOCK_FD}<"$TREE/.deploy.lock"; then
+            echo "sgpu-container: $TREE/.deploy.lock is not a regular file this account can read," >&2
+            echo "  so nothing keeps a deploy from changing $TREE while sgpu runs, and" >&2
+            echo "  nothing runs. Deploy again." >&2
+            exit 1
+        fi
+        if ! SGPU_LOCK_DEADLINE=$(awk -v probe="$SGPU_LOCK_PROBE_SECONDS" \
+                'BEGIN { print probe == 0 ? 0 : 10 + probe }'); then
+            exit 1
+        fi
+        if [ "$SGPU_LOCK_DEADLINE" = 0 ]; then
+            flock -s -w 10 -E 75 "$SGPU_DEPLOY_LOCK_FD"
+        else
+            timeout -s KILL "$SGPU_LOCK_DEADLINE" flock -s -w 10 -E 75 "$SGPU_DEPLOY_LOCK_FD"
+        fi
+        case $? in
+            0) ;;
+            124|137)
+                echo "sgpu-container: the lock service of $TREE did not answer in $SGPU_LOCK_DEADLINE s, so nothing keeps a deploy apart from running scripts, and nothing runs" >&2
+                exec {SGPU_DEPLOY_LOCK_FD}<&-
+                unset SGPU_DEPLOY_LOCK_FD
+                exit 1 ;;
+            75)
+                echo "sgpu-container: a deploy into $TREE is under way: it holds .deploy.lock there," >&2
+                echo "  so nothing runs. Run again once the deploy has finished." >&2
+                exit 1 ;;
+            *)
+                echo "sgpu-container: flock could not lock $TREE/.deploy.lock, so nothing keeps a" >&2
+                echo "  deploy from changing $TREE while sgpu runs, and nothing runs." >&2
+                exit 1 ;;
+        esac
+    fi
+    if [ -e "$TREE/DEPLOYING" ] || [ -L "$TREE/DEPLOYING" ]; then
+        echo "sgpu-container: a deploy into $TREE started and did not finish ($TREE/DEPLOYING)," >&2
+        echo "  so its scripts, configuration and image need not match DEPLOYED, and nothing runs." >&2
+        echo "  Deploy again." >&2
+        exit 1
+    fi
+done
+SIF="${SGPU_SIF:-$HERE/sgpu.sif}"
+
+if [ ! -f "$SIF" ]; then
+    echo "sgpu-container: no image at $SIF" >&2
+    echo "  set SGPU_SIF to point at one, or build with container/build.sh" >&2
+    exit 1
+fi
+
+RUNTIME="${SGPU_CONTAINER_RUNTIME:-$(command -v apptainer)}"
+if [ -z "$RUNTIME" ]; then
+    echo "sgpu-container: found no apptainer on PATH" >&2
+    echo "  load the module that provides it, or set SGPU_CONTAINER_RUNTIME" >&2
+    exit 1
+fi
+
+BINDS=""
+add_bind() {
+    [ -e "${1%%:*}" ] || return 0
+    case ",$BINDS," in *",$1,"*) return 0 ;; esac
+    BINDS="${BINDS:+$BINDS,}$1"
+}
+
+expose() {
+    case "$(dirname -- "$1")" in
+        /|/usr|/usr/*|/lib/*|/lib64/*|/etc/ssl|/etc/ssl/*) add_bind "$1" ;;
+        /*/*) add_bind "$(dirname -- "$1")" ;;
+        *) add_bind "$1" ;;
+    esac
+}
+
+SLURM_CONF_FILE="${SLURM_CONF:-/etc/slurm/slurm.conf}"
+expose "$SLURM_CONF_FILE"
+SLURM_CONF_REAL=$(readlink -f -- "$SLURM_CONF_FILE" 2>/dev/null)
+[ -n "$SLURM_CONF_REAL" ] && expose "$SLURM_CONF_REAL"
+for host_path in /etc/nsswitch.conf /etc/passwd /etc/group /etc/localtime /var/lib/sss \
+                 /usr/lib64/slurm /usr/lib64/libmunge.so.2; do
+    add_bind "$host_path"
+done
+add_bind /var/run/munge:/run/munge
+add_bind /lib64/libnss_sss.so.2:/lib/libnss_sss.so.2
+add_bind /usr/lib64/libreadline.so.7:/lib/x86_64-linux-gnu/libreadline.so.7
+add_bind /usr/lib64/libhistory.so.7:/lib/x86_64-linux-gnu/libhistory.so.7
+SLURM_BIN="${SGPU_SLURM_BIN:-/usr/bin}"
+for b in sacct sacctmgr scancel scontrol sdiag sinfo squeue; do
+    [ -x "$SLURM_BIN/$b" ] && add_bind "$SLURM_BIN/$b:/usr/bin/$b"
+done
+LUSTRE_BOUND=""
+for tool in "${SGPU_LCTL:-/usr/sbin/lctl}:/usr/bin/lctl" "${SGPU_LFS:-/usr/bin/lfs}:/usr/bin/lfs"; do
+    [ -e "${tool%%:*}" ] || continue
+    add_bind "$tool"
+    LUSTRE_BOUND=1
+done
+if [ -n "$LUSTRE_BOUND" ]; then
+    HOST_LIB="${SGPU_HOST_LIB:-/lib64}"
+    for lib in liblustreapi.so.1 liblnetconfig.so.4 libnl-genl-3.so.200 libnl-3.so.200 \
+               libyaml-0.so.2 libkeyutils.so.1 libreadline.so.7; do
+        case ",$BINDS," in *[,:]"/lib/x86_64-linux-gnu/$lib,"*) continue ;; esac
+        add_bind "$HOST_LIB/$lib:/lib/x86_64-linux-gnu/$lib"
+    done
+fi
+
+if [ -z "${JOBSTATS_DIR:-}" ]; then
+    JOBSTATS_DIR="$(command -v jobstats 2>/dev/null)"
+    JOBSTATS_DIR="${JOBSTATS_DIR:+$(dirname "$JOBSTATS_DIR")}"
+fi
+if [ -n "$JOBSTATS_DIR" ] && [ -r "$JOBSTATS_DIR/config.py" ]; then
+    JOBSTATS_DIR=$(cd -- "$JOBSTATS_DIR" && pwd)
+    add_bind "$JOBSTATS_DIR:/opt/site-bin"
+    add_bind "$JOBSTATS_DIR/config.py"
+    SITE_PATH=":/opt/site-bin"
+else
+    SITE_PATH=""
+fi
+
+add_bind "$SITE"
+if [ -n "${SGPU_CONTAINER_BINDS:-}" ]; then
+    BINDS="${BINDS:+$BINDS,}$SGPU_CONTAINER_BINDS"
+fi
+
+CHOSEN=""
+choose() {
+    local dir real
+    CHOSEN=$1
+    case "$CHOSEN" in /*) ;; *) CHOSEN="$PWD/$CHOSEN" ;; esac
+    dir=$(cd -- "$(dirname -- "$CHOSEN")" 2>/dev/null && pwd) || return 0
+    CHOSEN="$dir/$(basename -- "$CHOSEN")"
+    [ -e "$CHOSEN" ] || return 0
+    expose "$CHOSEN"
+    real=$(readlink -f -- "$CHOSEN" 2>/dev/null)
+    [ -n "$real" ] && [ "$real" != "$CHOSEN" ] && expose "$real"
+}
+
+CONFIG_ENV=()
+add_config() {
+    local name=$1 file
+    shift
+    if [ -n "${!name:-}" ]; then
+        choose "${!name}"
+        CONFIG_ENV+=(--env "$name=$CHOSEN")
+        return 0
+    fi
+    for file in "$@"; do
+        if [ -f "$SITE/configfiles/$file" ]; then
+            choose "$SITE/configfiles/$file"
+            CONFIG_ENV+=(--env "$name=$CHOSEN")
+            return 0
+        fi
+    done
+}
+add_config SGPU_SCOPE_CONFIG scope.local.toml scope.toml
+add_config SGPU_STORE_CONFIG store.toml
+add_config SGPU_SWEEP_CONFIG sweep.toml
+add_config SGPU_VIEW_CONFIG view.toml
+add_config SGPU_SWEEP_HEALTH_CONFIG
+
+previous=""
+for arg in "$@"; do
+    case "$previous" in -c|--config) choose "$arg" ;; esac
+    case "$arg" in
+        --config=*) choose "${arg#--config=}" ;;
+        -c?*) choose "${arg#-c}" ;;
+    esac
+    previous=$arg
+done
+
+for name in $(compgen -e); do
+    case "$name" in
+        PYTHON*|APPTAINERENV_PYTHON*|SINGULARITYENV_PYTHON*) unset "$name" ;;
+    esac
+done
+PYTHON_ENV=(--env PYTHONNOUSERSITE=1)
+for name in PYTHONPATH PYTHONHOME PYTHONSTARTUP PYTHONUSERBASE PYTHONPLATLIBDIR \
+            PYTHONPYCACHEPREFIX PYTHONINSPECT PYTHONBREAKPOINT PYTHONWARNINGS PYTHONOPTIMIZE; do
+    PYTHON_ENV+=(--env "$name=")
+done
+
+exec "$RUNTIME" exec \
+    ${BINDS:+--bind "$BINDS"} \
+    ${CONFIG_ENV[@]+"${CONFIG_ENV[@]}"} \
+    "${PYTHON_ENV[@]}" \
+    --env "PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin${SITE_PATH}" \
+    --env "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt" \
+    --env "REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt" \
+    --env "CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt" \
+    ${SGPU_SCOPE_PROM_URL:+--env "SGPU_SCOPE_PROM_URL=$SGPU_SCOPE_PROM_URL"} \
+    "$SIF" /usr/local/bin/sgpu "$@"

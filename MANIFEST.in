@@ -1,0 +1,7 @@
+include LICENSE
+include README.md
+graft docs
+graft examples
+prune configfiles
+prune tests
+global-exclude __pycache__ *.py[cod] *.sqlite3 .DS_Store

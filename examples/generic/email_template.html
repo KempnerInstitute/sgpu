@@ -1,0 +1,27 @@
+<html>
+  <body style="font-family:sans-serif;font-size:14px;line-height:1.45;color:#222">
+
+    <p>Hello ${USER},</p>
+
+    <p>This is an automated message from sgpu sweep, which acts on GPU measurements taken
+       by sgpu scope.</p>
+
+    <p>${OUTCOME}</p>
+
+    <p>Below, ${COUNT} of your jobs held a GPU that stayed idle for longer than the minimum
+       idle time set for this cluster, confirmed by two independent checks. The figures are
+       means over the measurement window, and the line under each job is the reason it was
+       judged idle:</p>
+
+    ${JOBS_TABLE}
+
+    <p>You can check any of these yourself:</p>
+
+<pre style="margin:8px 0;padding:8px 12px;background:#f5f5f5;border-left:3px solid #bbb;
+            font-family:monospace;font-size:13px;white-space:pre;overflow-x:auto"
+>$$ sgpu scope -j &lt;jobid&gt;</pre>
+
+    <p>If you need help, or if this reading is wrong, reply to this message.</p>
+
+  </body>
+</html>

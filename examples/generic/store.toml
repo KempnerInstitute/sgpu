@@ -1,0 +1,11 @@
+[store]
+collect_to = "/srv/sgpu/store"
+parts_to = "/srv/sgpu/store/parts"
+backfill_to = "/scratch/sgpu/store-backfill"
+partitions = ["gpu*"]
+window = "2h"
+settle = "20m"
+shard = "month"
+min_elapsed = "0s"
+series_min_elapsed = "30m"
+mode = "0644"

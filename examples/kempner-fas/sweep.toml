@@ -1,0 +1,33 @@
+[sweep]
+partitions = [
+    "kempner",
+    "kempner_dev",
+    "kempner_eng",
+    "kempner_h100",
+    "kempner_h100_priority",
+    "kempner_h100_priority2",
+    "kempner_h200",
+    "kempner_h200_priority",
+    "kempner_priority",
+    "kempner_rtx",
+    "kempner_rtx_priority",
+]
+window = "180m"
+min_elapsed = "30m"
+
+[paths]
+base = "/n/netscratch/<lab>/Lab/sgpu/idle_sweep"
+db = "/n/holystore01/LABS/<lab>/Everyone/sgpu/store/idle.sqlite3"
+db_replicas = [
+    "/n/holylfs06/LABS/<lab>/Everyone/sgpu/store/idle.sqlite3",
+    "/n/netscratch/<lab>/Everyone/sgpu/store/idle.sqlite3",
+]
+
+[store]
+load_timeout = 240
+mode = "0640"
+
+[mail]
+recipients_file = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/recipients.toml"
+unknown_recipients = "/n/holylabs/LABS/<lab>/Lab/hpc_admin/sgpu/unknown_recipients.toml"
+test_email = "kempner-cluster-admin@example.org"

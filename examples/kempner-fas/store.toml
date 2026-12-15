@@ -1,0 +1,12 @@
+[store]
+collect_to = "/n/holystore01/LABS/<lab>/Everyone/sgpu/store"
+parts_to = "/n/holystore01/LABS/<lab>/Everyone/sgpu/store/parts"
+backfill_to = "/n/netscratch/<lab>/Lab/sgpu/store-backfill"
+partitions = ["kempner*"]
+window = "2h"
+settle = "20m"
+max_rows = 75000000
+shard = "month"
+min_elapsed = "0s"
+series_min_elapsed = "30m"
+mode = "0644"

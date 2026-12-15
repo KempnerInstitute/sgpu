@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: python:3.14-slim
+
+
+%files
+    .build-src /opt/sgpu-src
+
+%post
+    set -e
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    pip install --no-cache-dir "/opt/sgpu-src[plot,view,report,mcp]"
+    rm -rf /opt/sgpu-src
+    python -c "import sgpu.scope.cli, sgpu.view.cli, sgpu.sweep.cli, sgpu.store.cli, sgpu.mcp_server.server"
+
+%environment
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+
+%runscript
+    exec sgpu "$@"
+
+%labels
+    Tool sgpu
+    Built_from_commit @COMMIT@
+    Source_files @SOURCE_FILES@
+    Python 3.14-slim
+
+%help
+    sgpu: Slurm GPU telemetry tools.
+
+    This image carries the tool and nothing about the site. sgpu runs sacct, sacctmgr,
+    scancel, scontrol, sdiag, sinfo and squeue, none of which exist inside the image, and
+    it reads the site's .toml configuration, which it cannot find from site-packages. The
+    host supplies both at run time, so run the image through container/sgpu-container
+    rather than calling apptainer directly. The image has no mail transfer
+    agent, so notices from it go out through the oauth transport.
