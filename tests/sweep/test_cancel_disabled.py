@@ -1,4 +1,4 @@
-"""sgpu 0.1.0 does not cancel jobs: every way to arm the kill stage is refused before Slurm."""
+"""sgpu 0.1.1 does not cancel jobs: every way to arm the kill stage is refused before Slurm."""
 
 import json
 import pathlib

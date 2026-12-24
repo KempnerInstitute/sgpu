@@ -4,7 +4,7 @@
 partitions, confirms which of them hold GPUs that sat idle, records what it found, and, only
 when the command line arms it, notifies the owners. Without an arming word no mail is sent.
 
-sgpu 0.1.0 does not cancel jobs. The kill stage decides and records which jobs it would cancel,
+sgpu 0.1.1 does not cancel jobs. The kill stage decides and records which jobs it would cancel,
 as a dry run. Canceling is implemented and tested against a faked Slurm, but `--kill execute`
 and `sgpu sweep kill-jobs --execute` are refused with exit status 2 before any Slurm command
 runs, the operator check included. A later release turns canceling on after a live test. The
@@ -16,7 +16,7 @@ sgpu sweep preflight                  can this host measure anything
 sgpu sweep run                        rehearsal: sweep every partition, write nothing
 sgpu sweep run --sweep                measure and record
 sgpu sweep run --kill                 decide and record; cancels nothing
-sgpu sweep run --kill execute         refused in sgpu 0.1.0, which does not cancel jobs
+sgpu sweep run --kill execute         refused in sgpu 0.1.1, which does not cancel jobs
 sgpu sweep run --email                compose and record notices; sends nothing
 sgpu sweep run --email test           send every notice to [mail] test_email only
 sgpu sweep run --email execute        send the notices to the users
@@ -448,7 +448,7 @@ servers and notebooks can sit idle by design. Put their users, accounts or parti
 `[kill.never]` and `[mail.never]`. The warn first rule, the busy core rule and `[kill.never]`
 protect such a job from a cancellation, not from a warning; `[mail.never]` stops the warning.
 
-sgpu 0.1.0 does not cancel jobs, of any class.
+sgpu 0.1.1 does not cancel jobs, of any class.
 
 ## A round and its stages
 
@@ -700,7 +700,7 @@ applies, so the snapshot must still say when the sweep ran and which window it j
 without them nothing is canceled. A snapshot that names a run or a partition must still be of
 the run and partition of the observations, and the observations must still be of one run of
 one partition. No file or environment variable can skip the gate. Since
-sgpu 0.1.0 refuses `--kill execute` and `kill-jobs --execute`, it never skips the gate.
+sgpu 0.1.1 refuses `--kill execute` and `kill-jobs --execute`, it never skips the gate.
 `--skip-health-gate` also lifts the round block (see [Outcomes, scopes and the round
 gate](#outcomes-scopes-and-the-round-gate)).
 
@@ -809,7 +809,7 @@ reason and the unchecked names, to standard error.
 ## The kill stage
 
 For each partition the kill stage goes through these steps in order. A job that fails one is
-recorded `skipped` with the reason in `detail`. In sgpu 0.1.0 the stage stops at step 3, the
+recorded `skipped` with the reason in `detail`. In sgpu 0.1.1 the stage stops at step 3, the
 dry run: `--kill execute` is refused before step 4, so steps 4 to 11 describe the canceling
 code that is tested against a faked Slurm and turned on in a later release.
 
@@ -1181,7 +1181,7 @@ anything, and every mode word defaults to a dry run. There is no `--kill test`: 
 cannot be rehearsed for real, so the kill stage restrains by refusing instead (the allowlist, the
 gate, the cap).
 
-sgpu 0.1.0 refuses `--kill execute` and `kill-jobs --execute`, with exit status 2 and before the
+sgpu 0.1.1 refuses `--kill execute` and `kill-jobs --execute`, with exit status 2 and before the
 operator check or any Slurm command. One constant in the code, `CANCELS_JOBS` in
 `sgpu/sweep/kill_jobs.py`, decides whether the kill stage may cancel at all. It is off in this
 release, and no configuration key, environment variable or flag turns it on.
@@ -1262,7 +1262,7 @@ of both example profiles set `run = "latest"`.
    `selected` rows are candidates, not cancellations.
 6. Rehearse the notices: `--email` without a mode, then `--email test` with `test_email` set, and
    read the `.eml` files under `notices/`.
-7. Stop here with sgpu 0.1.0. It does not cancel jobs, and `--kill execute` is refused. Keep the
+7. Stop here with sgpu 0.1.1. It does not cancel jobs, and `--kill execute` is refused. Keep the
    dry kill stage and the notices running: the `selected` rows are the jobs a release that
    cancels would act on, after its own checks. Canceling is tested against a faked Slurm only,
    and a later release turns it on after a live test.

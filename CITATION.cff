@@ -6,8 +6,8 @@ authors:
   - name: "Kempner Institute for the Study of Natural and Artificial Intelligence at Harvard University"
     affiliation: "Harvard University"
     email: "kempner_hpc_cluster@harvard.edu"
-version: "0.1.0"
-date-released: "2026-12-11"
+version: "0.1.1"
+date-released: "2026-12-23"
 url: "https://github.com/KempnerInstitute/sgpu"
 repository-code: "https://github.com/KempnerInstitute/sgpu"
 license: MIT

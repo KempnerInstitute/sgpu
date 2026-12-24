@@ -8,7 +8,8 @@ dash, Markdown or HTML emphasis, task markers, or AI attributions. README.md mus
 images by relative paths to files in the tree, so they show while the repository is private,
 or by badge URLs from shields.io, the repository's workflows or Codecov,
 must link only to files that are in the tree or to absolute URLs, and must not tell readers to
-install the package by name from an index. Code blocks, code spans and URLs are ignored, and so
+install sgpu, an unrelated project on PyPI, by name from an index. Code blocks, code spans
+and URLs are ignored, and so
 is the -- that ends a shell command's options, and so is an indented line of a package string
 that holds only a command registering the sgpu server with an MCP client (claude mcp add,
 codex mcp add).
@@ -27,6 +28,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 BADGES = ("https://img.shields.io/badge/",
+          "https://img.shields.io/pypi/v/sgpu-tools",
           "https://github.com/KempnerInstitute/sgpu/actions/workflows/",
           "https://codecov.io/gh/KempnerInstitute/sgpu/")
 
@@ -152,7 +154,7 @@ def readme_problems(path: pathlib.Path) -> list[str]:
             continue
         if not (ROOT / target.split("#")[0]).exists():
             out.append("link %s names a file that is not in the tree" % target)
-    for match in re.finditer(r"pip install\s+(['\"]?)(sgpu(?:\[[^\]]*\])?)([^'\"\n]*)", text):
+    for match in re.finditer(r"pip install\s+(['\"]?)(sgpu(?![\w.-])(?:\[[^\]]*\])?)([^'\"\n]*)", text):
         if "@" not in match.group(3):
             out.append("tells readers to install sgpu by name from a package index")
     return out

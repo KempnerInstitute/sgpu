@@ -9,10 +9,10 @@ The kill stage of a sweep round: sgpu sweep run --kill, against
 configfiles/sweep-enforce.toml or the file named by SGPU_SWEEP_ENFORCE_CONFIG.
 
   ./bin/sweep/enforce.sh                      decide and record; cancels nothing
-  ./bin/sweep/enforce.sh execute              would run scancel; refused in sgpu 0.1.0
+  ./bin/sweep/enforce.sh execute              would run scancel; refused in sgpu 0.1.1
   ./bin/sweep/enforce.sh dry-run --run 3      any further argument reaches sgpu sweep run
 
-sgpu 0.1.0 does not cancel jobs. Canceling is built and tested against a faked
+sgpu 0.1.1 does not cancel jobs. Canceling is built and tested against a faked
 Slurm, and a later release turns it on after a live test; until then execute is
 refused with exit status 2 before any Slurm command runs.
 

@@ -8,7 +8,7 @@ user's Slurm access and `scope.toml` configuration.
 Install the optional extra on the host that runs sgpu:
 
 ```bash
-pip install "sgpu[mcp]"
+pip install "sgpu-tools[mcp]"
 ```
 
 The container image built from `container/sgpu.def` includes the extra. `sgpu mcp --help`

@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     except ModuleNotFoundError as exc:
         if exc.name != "mcp":
             raise
-        print('sgpu mcp needs the optional extra: pip install "sgpu[mcp]"', file=sys.stderr)
+        print('sgpu mcp needs the optional extra: pip install "sgpu-tools[mcp]"', file=sys.stderr)
         return 2
     from sgpu.scope.errors import ScopeError
 

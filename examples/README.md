@@ -39,7 +39,7 @@ The files carry no comments; the reference is their documentation.
 
    Without an arming word these cancel nothing and send nothing; they record what they
    would do. `--email test` sends every notice to the test address, and `--email execute`
-   sends to the users. `--kill execute` would cancel jobs, and sgpu 0.1.0 refuses it:
+   sends to the users. `--kill execute` would cancel jobs, and sgpu 0.1.1 refuses it:
    canceling is tested against a faked Slurm only, pending a live test in a later release.
 
 The files name credential files, never credentials. Keep the credential files, the

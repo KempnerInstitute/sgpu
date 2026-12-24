@@ -1,0 +1,153 @@
+name: publish-pypi
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose attached wheel and sdist are published, for example v0.1.1
+        required: true
+        type: string
+      index:
+        description: Package index that receives them
+        required: true
+        type: choice
+        options:
+          - testpypi
+          - pypi
+
+permissions: {}
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.metadata.outputs.name }}
+      version: ${{ steps.metadata.outputs.version }}
+      verified: ${{ steps.metadata.outputs.verified }}
+    steps:
+      - name: Validate the tag name
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not a release tag of the form vX.Y.Z"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Require a published, non-draft, non-prerelease GitHub Release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName \
+            --jq '[.tagName, .isDraft, .isPrerelease] | @tsv')
+          if [ "$state" != "$(printf '%s\tfalse\tfalse' "$TAG")" ]; then
+            echo "::error::release $TAG is missing, a draft or a prerelease: $state"
+            exit 1
+          fi
+      - name: Require the tag to be annotated and to name the checked-out commit
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          git fetch --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
+            echo "::error::$TAG is a lightweight tag; releases use annotated tags"
+            exit 1
+          fi
+          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::the checkout is not the commit $TAG names"
+            exit 1
+          fi
+      - name: Download the approved release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir dist sums
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*.whl' --pattern '*.tar.gz'
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir sums --pattern 'SHA256SUMS'
+          ls -l dist sums
+      - name: Verify checksums
+        working-directory: dist
+        run: |
+          test -s ../sums/SHA256SUMS
+          sha256sum --check --strict ../sums/SHA256SUMS
+          listed=$(awk '{print $2}' ../sums/SHA256SUMS | sed 's/^\*//' | sort)
+          present=$(ls -A | sort)
+          if [ "$listed" != "$present" ]; then
+            echo "::error::SHA256SUMS does not list exactly the attached distributions"
+            exit 1
+          fi
+      - name: Require exactly the tagged version's wheel and sdist
+        id: metadata
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          python -m pip install --quiet twine
+          name=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"])')
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::pyproject.toml says $version, the tag says $TAG"
+            exit 1
+          fi
+          python tools/check_dist.py dist
+          python -m twine check --strict dist/*
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "verified<<VERIFIED"
+            (cd dist && sha256sum -- *)
+            echo "VERIFIED"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.index }}
+      url: ${{ inputs.index == 'testpypi' && 'https://test.pypi.org' || 'https://pypi.org' }}/project/${{ needs.verify.outputs.name }}/${{ needs.verify.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-dist
+          path: dist/
+      - name: Require the artifact to hold only the verified wheel and sdist
+        working-directory: dist
+        env:
+          VERIFIED: ${{ needs.verify.outputs.verified }}
+        run: |
+          printf '%s\n' "$VERIFIED" | sed '/^$/d' > ../verified.sha256
+          test "$(wc -l < ../verified.sha256)" -eq 2
+          sha256sum --check --strict ../verified.sha256
+          listed=$(awk '{print $2}' ../verified.sha256 | sort)
+          present=$(ls -A | sort)
+          if [ "$listed" != "$present" ]; then
+            echo "::error::the artifact does not hold exactly the verified wheel and sdist"
+            exit 1
+          fi
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: ${{ inputs.index == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+          packages-dir: dist/
+          print-hash: true

@@ -87,7 +87,7 @@ configuration, so the three stages cannot drift onto different stores.
 
 ### No script arms the kill stage
 
-sgpu 0.1.0 does not cancel jobs. `bin/sweep/enforce.sh execute` passes `--kill execute`, and
+sgpu 0.1.1 does not cancel jobs. `bin/sweep/enforce.sh execute` passes `--kill execute`, and
 sgpu refuses it with exit status 2 before any Slurm command runs. Canceling is implemented and
 tested against a faked Slurm, and a later release turns it on after a live test. In that
 release the kill stage cancels a job only when both of these hold:

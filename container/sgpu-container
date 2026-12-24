@@ -99,6 +99,10 @@ expose() {
 }
 
 SLURM_CONF_FILE="${SLURM_CONF:-/etc/slurm/slurm.conf}"
+if [ -z "${SLURM_CONF:-}" ] && [ ! -e "$SLURM_CONF_FILE" ] && [ -e /run/slurm/conf/slurm.conf ]; then
+    SLURM_CONF_FILE=/run/slurm/conf/slurm.conf
+    export SLURM_CONF="$SLURM_CONF_FILE"
+fi
 expose "$SLURM_CONF_FILE"
 SLURM_CONF_REAL=$(readlink -f -- "$SLURM_CONF_FILE" 2>/dev/null)
 [ -n "$SLURM_CONF_REAL" ] && expose "$SLURM_CONF_REAL"

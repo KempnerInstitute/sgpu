@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sgpu"
-version = "0.1.0"
+name = "sgpu-tools"
+version = "0.1.1"
 description = "Slurm GPU telemetry: measure job efficiency, find jobs holding idle GPUs, and browse and archive the measurements"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -61,7 +61,7 @@ dev = [
 Homepage = "https://github.com/KempnerInstitute/sgpu"
 Repository = "https://github.com/KempnerInstitute/sgpu"
 Issues = "https://github.com/KempnerInstitute/sgpu/issues"
-Documentation = "https://github.com/KempnerInstitute/sgpu/tree/v0.1.0/docs"
+Documentation = "https://github.com/KempnerInstitute/sgpu/tree/v0.1.1/docs"
 Releases = "https://github.com/KempnerInstitute/sgpu/releases"
 
 [project.scripts]

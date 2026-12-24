@@ -16,7 +16,7 @@ def test_missing_extra(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "mcp", None)
     assert cli.main(["mcp"]) == 2
     assert capsys.readouterr().err.strip() == (
-        'sgpu mcp needs the optional extra: pip install "sgpu[mcp]"')
+        'sgpu mcp needs the optional extra: pip install "sgpu-tools[mcp]"')
 
 
 @pytest.mark.parametrize("help_flag", ["-h", "--help"])

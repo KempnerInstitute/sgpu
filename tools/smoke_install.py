@@ -226,7 +226,7 @@ def without_extras(label: str, sgpu: str, env: dict, tmp: str, capture: str,
     if status != 2 or "[view] extra" not in out:
         raise SystemExit("FAIL: %s did not explain the missing view extra (exit %d)\n%s"
                          % (label, status, out))
-    if "sgpu[mcp]" not in refused([sgpu, "mcp"], env, tmp):
+    if "sgpu-tools[mcp]" not in refused([sgpu, "mcp"], env, tmp):
         raise SystemExit("FAIL: %s did not explain the missing mcp extra" % label)
 
 
@@ -248,7 +248,7 @@ def check(label: str, requirement: str, extras: bool) -> None:
         run([python, "-m", "pip", "install", "--quiet", requirement], env, tmp)
         quiet = offline(env, venv)
         version = run([sgpu, "--version"], quiet, tmp).strip()
-        expected = run([python, "-c", "import importlib.metadata as m; print(m.version('sgpu'))"],
+        expected = run([python, "-c", "import importlib.metadata as m; print(m.version('sgpu-tools'))"],
                        quiet, tmp).strip()
         if version != "sgpu %s" % expected:
             raise SystemExit("FAIL: %s reports %r" % (label, version))

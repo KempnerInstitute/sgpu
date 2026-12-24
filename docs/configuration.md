@@ -919,7 +919,7 @@ maintenance-reservation, node-disruption, node-state, `slurmctld`, scheduler-loa
 silent-node result, no status-page result when components apply, or no storage result
 when `storage_paths` is set. Only `--skip-health-gate` on the command line, next to
 `--kill execute`, makes the kill stage skip the gate; no file or environment variable can.
-sgpu 0.1.0 refuses `--kill execute`, so it never skips the gate.
+sgpu 0.1.1 refuses `--kill execute`, so it never skips the gate.
 
 ### [health]
 
@@ -1116,7 +1116,7 @@ partition, the page is not fetched for it.
 
 The kill-stage file, `sweep-enforce.toml` in the examples, is named with `--config` for
 `sgpu sweep run --kill`. `--kill` alone decides and records. `--kill execute` would cancel, and
-sgpu 0.1.0 refuses it with exit status 2 before any Slurm command runs: canceling is
+sgpu 0.1.1 refuses it with exit status 2 before any Slurm command runs: canceling is
 implemented and tested against a faked Slurm, and a later release turns it on after a live
 test. The labels and allowlists below still decide what the dry run records.
 Two different questions are kept apart: `[sweep] partitions` says where to look, and
@@ -1128,7 +1128,7 @@ Two different questions are kept apart: `[sweep] partitions` says where to look,
   qualify in a partition than this, the kill stage refuses the whole round for that
   partition: it cancels none of them, not the first `max_kills`. That many at once usually
   means the exporters stopped reporting.
-  Applies only with `--kill execute`, which sgpu 0.1.0 refuses. Environment:
+  Applies only with `--kill execute`, which sgpu 0.1.1 refuses. Environment:
   `SGPU_SWEEP_MAX_KILLS`. Flag: `--max-kills` of `sgpu sweep kill-jobs`.
 - `labels`: list, default `["wasteful"]`. The verdicts acted on: `wasteful` (the whole
   job, CPU included, was judged wasteful by the sweep and again by the confirmation) and
@@ -1172,7 +1172,7 @@ Two different questions are kept apart: `[sweep] partitions` says where to look,
   listed, only a job that holds every GPU of the node may be canceled. Empty or unset: no node
   is listed. How to verify a node:
   [Which GPUs belong to a job](sweep/admin.md#which-gpus-belong-to-a-job). Applies only with
-  `--kill execute`, which sgpu 0.1.0 refuses.
+  `--kill execute`, which sgpu 0.1.1 refuses.
 
 ### [kill.only]
 
@@ -1514,7 +1514,7 @@ and creates nothing. For the script deadline, message and exit status, see
 [the deploy lock](deployment.md#the-deploy-lock).
 
 No environment variable arms a stage. Only the word on the command line does:
-`--kill execute` for cancellation (refused in sgpu 0.1.0), `--email test` or `--email execute`
+`--kill execute` for cancellation (refused in sgpu 0.1.1), `--email test` or `--email execute`
 for mail.
 
 ## What sgpu sweep config prints

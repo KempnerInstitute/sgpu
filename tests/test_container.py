@@ -264,6 +264,15 @@ def test_a_slurm_conf_link_into_etc_brings_the_file_it_points_to_alone(tmp_path,
     assert run.sees(target) == os.path.exists(target)
 
 
+def test_with_no_slurm_conf_named_a_configless_host_uses_the_sackd_copy(tmp_path, site):
+    run = _wrap(tmp_path, site, SLURM_CONF="")
+    if os.path.exists("/etc/slurm/slurm.conf") or not os.path.exists("/run/slurm/conf/slurm.conf"):
+        assert run.environ.get("SLURM_CONF", "") == ""
+        return
+    assert run.environ["SLURM_CONF"] == "/run/slurm/conf/slurm.conf"
+    assert run.sees("/run/slurm/conf/topology.conf")
+
+
 def test_a_slurm_conf_in_its_own_directory_brings_the_files_beside_it(tmp_path, site):
     conf = _file(tmp_path / "etc" / "slurm" / "slurm.conf")
     run = _wrap(tmp_path, site, SLURM_CONF=str(conf))

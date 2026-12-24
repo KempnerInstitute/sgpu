@@ -44,8 +44,8 @@ def installed() -> tuple[str, str]:
 
     where = os.path.dirname(getattr(scope, "__file__", "") or "") or "?"
     try:
-        version = importlib.metadata.version("sgpu")
-        raw = importlib.metadata.distribution("sgpu").read_text("direct_url.json")
+        version = importlib.metadata.version("sgpu-tools")
+        raw = importlib.metadata.distribution("sgpu-tools").read_text("direct_url.json")
         commit = (json.loads(raw or "{}").get("vcs_info") or {}).get("commit_id", "")[:12]
         return where, ("%s, commit %s" % (version, commit)) if commit else version
     except (importlib.metadata.PackageNotFoundError, OSError, ValueError, AttributeError):

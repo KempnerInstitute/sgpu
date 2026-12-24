@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 REPOSITORY = "KempnerInstitute/sgpu"
 
-TAG = "v0.1.0"
+TAG = "v0.1.1"
 
 PINNED = re.compile(r"https://(?:raw\.githubusercontent\.com/%s/%s|github\.com/%s/(?:blob|tree)/%s)"
                     r"/([^)\s\"#]+)" % (REPOSITORY, TAG, REPOSITORY, TAG))

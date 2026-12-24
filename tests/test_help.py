@@ -152,13 +152,13 @@ def test_a_sweep_option_without_a_parser_default_names_what_applies_instead(comm
 @pytest.mark.parametrize("flag", ["--version", "-V"])
 def test_the_version_is_the_distribution_version_offline(flag, offline, capsys):
     assert cli.main([flag]) == 0
-    assert capsys.readouterr().out.strip() == "sgpu %s" % importlib.metadata.version("sgpu")
+    assert capsys.readouterr().out.strip() == "sgpu %s" % importlib.metadata.version("sgpu-tools")
 
 
 @pytest.mark.parametrize("tool", ["scope", "sweep", "view"])
 def test_each_typer_tool_reports_the_same_version(tool, offline, capsys):
     assert cli.main([tool, "--version"]) == 0
-    assert capsys.readouterr().out.strip() == "sgpu %s" % importlib.metadata.version("sgpu")
+    assert capsys.readouterr().out.strip() == "sgpu %s" % importlib.metadata.version("sgpu-tools")
 
 
 def test_an_unknown_command_is_a_usage_error(capsys):

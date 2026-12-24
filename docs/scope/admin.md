@@ -35,7 +35,7 @@ Each tool calls these Slurm commands:
 | `sgpu scope`, `sgpu view`, `sgpu report` | `sacct` (finished jobs, allocations, the jobstats summary), `squeue` (running jobs), `scontrol show hostnames` (node lists it cannot expand itself); `sgpu scope probe` also uses `sinfo` and `scontrol show config` |
 | `sgpu store` | `sacct`, and `sinfo` to match partition patterns |
 | `sgpu sweep` | `squeue`, `sacct`, `sinfo`, `scontrol` (`ping`, `show node`, `show reservation`, `show hostnames`), `sacctmgr` (`show event` for the health gate, `show user` for the operator check) and `sdiag`; `squeue --json` (Slurm built with JSON output support) for the GPUs on each node of a job it verifies, without which it confirms no job that runs on several nodes |
-| `sgpu sweep run --kill execute` | refused in sgpu 0.1.0, which does not cancel jobs; a later release adds `scancel`, run by a Slurm operator, after revalidating every job with `squeue --json` |
+| `sgpu sweep run --kill execute` | refused in sgpu 0.1.1, which does not cancel jobs; a later release adds `scancel`, run by a Slurm operator, after revalidating every job with `squeue --json` |
 
 sgpu reads the timestamps these commands print in Slurm's standard form, such as
 `2026-07-24T09:00:00`, so it runs each command it reads a timestamp from with

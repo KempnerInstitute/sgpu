@@ -11,7 +11,8 @@
   <a href="https://github.com/NVIDIA/dcgm-exporter"><img src="https://img.shields.io/badge/telemetry-DCGM%20%7C%20NVML-76b900.svg" height="16" alt="Telemetry: DCGM and NVML"></a>
   <a href="docs/mcp.md"><img src="https://img.shields.io/badge/agent--ready-MCP-4c8eda.svg" height="16" alt="Agent-ready: MCP"></a>
   <a href="#documentation"><img src="https://img.shields.io/badge/docs-in%20repo-0a7bbd.svg" height="16" alt="Docs in repo"></a>
-  <a href="https://github.com/KempnerInstitute/sgpu/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-14154c.svg" height="16" alt="Release v0.1.0"></a>
+  <a href="https://github.com/KempnerInstitute/sgpu/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/release-v0.1.1-14154c.svg" height="16" alt="Release v0.1.1"></a>
+  <a href="https://pypi.org/project/sgpu-tools/"><img src="https://img.shields.io/pypi/v/sgpu-tools.svg" height="16" alt="PyPI: sgpu-tools"></a>
 </p>
 
 # sgpu
@@ -26,7 +27,7 @@ and notify owners.
 
 Harvard's Kempner Institute developed sgpu for the Kempner AI cluster within FAS Research
 Computing. Configure partitions, paths, endpoints, labels and thresholds for your cluster; see
-[docs/configuration.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/configuration.md).
+[docs/configuration.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/configuration.md).
 
 <p>
   <img src="docs/figures/scope-timeseries.svg" alt="One job's GPU metrics per scrape on a shared axis, with minimum, mean, maximum and last value beneath" width="800">
@@ -43,12 +44,12 @@ Filled bars show use; gray shows idle.
 
 | Command | What it does | Guide |
 |---|---|---|
-| `sgpu scope` | measure jobs: GPU, CPU, memory, efficiency, per-scrape series | [docs/scope/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/user.md) |
-| `sgpu sweep` | find idle GPU jobs; record, and notify only when armed | [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md) |
-| `sgpu view` | browse measurements as a terminal tree | [docs/view/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/view/user.md) |
-| `sgpu store` | collect finished jobs and their series into a local archive | [docs/deployment.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/deployment.md#store-collector) |
+| `sgpu scope` | measure jobs: GPU, CPU, memory, efficiency, per-scrape series | [docs/scope/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/user.md) |
+| `sgpu sweep` | find idle GPU jobs; record, and notify only when armed | [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md) |
+| `sgpu view` | browse measurements as a terminal tree | [docs/view/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/view/user.md) |
+| `sgpu store` | collect finished jobs and their series into a local archive | [docs/deployment.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/deployment.md#store-collector) |
 | `sgpu report` | one HTML page with the averaged table and the series | none yet |
-| `sgpu mcp` | serve read-only job reports to an MCP client over stdio | [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/mcp.md) |
+| `sgpu mcp` | serve read-only job reports to an MCP client over stdio | [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/mcp.md) |
 
 `pip` installs joined forms too: `sgpu-scope finished -D 2` equals `sgpu scope finished -D 2`.
 
@@ -70,29 +71,31 @@ sgpu report -j 76978909          an HTML page, written to 76978909.html
   such as jobstats `nvidia_gpu_jobId`. A cgroup exporter adds CPU and memory figures.
 - Optional extras: `plot` (terminal charts), `view` (interactive tree), `report` (HTML charts),
   and `mcp` (read-only `sgpu mcp`; see
-  [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/mcp.md)).
+  [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/mcp.md)).
 
-See [docs/scope/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/admin.md)
+See [docs/scope/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/admin.md)
 for prerequisites, metric labels and setup.
 
 ## Installation
 
-sgpu 0.1.0 is distributed through its
-[GitHub release](https://github.com/KempnerInstitute/sgpu/releases/tag/v0.1.0), not PyPI.
-The PyPI name `sgpu` belongs to an unrelated project; do not install by name from a package index.
+sgpu is published on PyPI as
+[sgpu-tools](https://pypi.org/project/sgpu-tools/). The PyPI name `sgpu` belongs to an
+unrelated project. The commands and the Python package are still named `sgpu`.
 
-Install the wheel in a virtual environment:
+Install it in a virtual environment:
 
 ```bash
 python3 -m venv ~/sgpu-env
-~/sgpu-env/bin/pip install "sgpu[plot,view,report] @ https://github.com/KempnerInstitute/sgpu/releases/download/v0.1.0/sgpu-0.1.0-py3-none-any.whl"
+~/sgpu-env/bin/pip install "sgpu-tools[plot,view,report]"
 ~/sgpu-env/bin/sgpu --version
 ```
 
-Omit `[plot,view,report]` for a minimal install, or use the tagged source:
+Omit `[plot,view,report]` for a minimal install. The wheel and sdist are also attached to the
+[GitHub release](https://github.com/KempnerInstitute/sgpu/releases/tag/v0.1.1), or use the
+tagged source:
 
 ```bash
-~/sgpu-env/bin/pip install "sgpu[plot,view,report] @ git+https://github.com/KempnerInstitute/sgpu@v0.1.0"
+~/sgpu-env/bin/pip install "sgpu-tools[plot,view,report] @ git+https://github.com/KempnerInstitute/sgpu@v0.1.1"
 ```
 
 ## Getting started
@@ -106,12 +109,12 @@ sgpu view preflight
 ```
 
 Run preflight on the sweep host. See
-[What `probe` reports](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/admin.md#what-probe-reports)
-and [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md).
+[What `probe` reports](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/admin.md#what-probe-reports)
+and [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md).
 
 With jobstats, sgpu reads the endpoint from `config.py` beside `jobstats`; it needs no
 configuration file and handles no token. Otherwise, `sgpu scope probe --init` writes detected
-settings. [examples/](https://github.com/KempnerInstitute/sgpu/tree/v0.1.0/examples) has
+settings. [examples/](https://github.com/KempnerInstitute/sgpu/tree/v0.1.1/examples) has
 generic and Kempner profiles.
 
 ## Idle GPU sweeps and cancellation
@@ -119,7 +122,7 @@ generic and Kempner profiles.
 `sgpu sweep` requires a Slurm operator, administrator, or user named in configuration.
 
 - `sgpu sweep run` without a stage measures and prints but writes nothing.
-- `--kill` records would-be cancellations. sgpu 0.1.0 does not cancel jobs:
+- `--kill` records would-be cancellations. sgpu 0.1.1 does not cancel jobs:
   `--kill execute` (`sgpu sweep run --kill execute`) exits with status 2 before any Slurm
   command. `sgpu sweep kill-jobs --execute` is also refused.
 - `--email` composes notices; only `--email test` or `--email execute` sends them.
@@ -139,34 +142,34 @@ Disabled cancellation code requires `scancel` and Slurm operator rights. It rech
 identity, allocation, running state and the nonempty `[kill.only]` allowlist, then remeasures.
 It targets exactly one job or array element and records the outcome. Tests used faked Slurm;
 live testing awaits a later release. See
-[docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md).
+[docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md).
 
 With `[sweep] cpu_jobs = true`, sgpu judges CPU-only jobs on `CPU%`. Operators set warnings and
 kill labels for cpu (`cpu-wasteful`), gpu (`gpu-wasteful`) and cpu-and-gpu (`wasteful`) classes.
-See [Job classes](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md#job-classes).
+See [Job classes](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md#job-classes).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/scope/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/user.md) | commands, reports and charts |
-| [docs/scope/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/admin.md) | prerequisites and cluster setup |
-| [docs/scope/reference.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/reference.md) | flags and columns |
-| [docs/scope/metrics.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/scope/metrics.md) | metric sources |
-| [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md) | sweep policy, safety gates, rounds and store |
-| [docs/view/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/view/user.md) | terminal tree |
-| [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/mcp.md) | MCP tools, connection and ownership rules |
-| [docs/skills/sgpu-jobs/SKILL.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/skills/sgpu-jobs/SKILL.md) | agent skill for `sgpu scope`, `sgpu view` and `sgpu report`; copy `sgpu-jobs` into your coding agent's skills folder |
-| [docs/configuration.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/configuration.md) | configuration files and keys |
-| [docs/deployment.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/deployment.md) | scheduled rounds, archive collector and container |
-| [docs/store-schema.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/store-schema.md) | SQLite archive and sweep store |
+| [docs/scope/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/user.md) | commands, reports and charts |
+| [docs/scope/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/admin.md) | prerequisites and cluster setup |
+| [docs/scope/reference.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/reference.md) | flags and columns |
+| [docs/scope/metrics.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/scope/metrics.md) | metric sources |
+| [docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md) | sweep policy, safety gates, rounds and store |
+| [docs/view/user.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/view/user.md) | terminal tree |
+| [docs/mcp.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/mcp.md) | MCP tools, connection and ownership rules |
+| [docs/skills/sgpu-jobs/SKILL.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/skills/sgpu-jobs/SKILL.md) | agent skill for `sgpu scope`, `sgpu view` and `sgpu report`; copy `sgpu-jobs` into your coding agent's skills folder |
+| [docs/configuration.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/configuration.md) | configuration files and keys |
+| [docs/deployment.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/deployment.md) | scheduled rounds, archive collector and container |
+| [docs/store-schema.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/store-schema.md) | SQLite archive and sweep store |
 
 ## Limitations
 
 - Testing covered only the Kempner AI cluster: Slurm 26.05, DCGM through Prometheus with jobstats.
   Configure other clusters and start with dry rounds
-  ([docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/docs/sweep/admin.md)).
-- sgpu 0.1.0 does not cancel jobs (see
+  ([docs/sweep/admin.md](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/docs/sweep/admin.md)).
+- sgpu 0.1.1 does not cancel jobs (see
   [Idle GPU sweeps and cancellation](#idle-gpu-sweeps-and-cancellation)).
 - Cancellation code refuses MIG slices, shared GPUs (`gres/shard`, `gres/mps`),
   heterogeneous-job components, incomplete telemetry for allocated GPUs on any node,
@@ -186,7 +189,7 @@ BibTeX form.
 @software{sgpu,
   author  = {{Kempner Institute for the Study of Natural and Artificial Intelligence at Harvard University}},
   title   = {sgpu: Slurm GPU telemetry for job efficiency, idle GPU detection, and measurement archiving},
-  version = {0.1.0},
+  version = {0.1.1},
   year    = {2026},
   url     = {https://github.com/KempnerInstitute/sgpu},
   license = {MIT}
@@ -200,4 +203,4 @@ The `sgpu scope` command grew out of
 ## License
 
 MIT. Copyright (c) 2026 Kempner Institute, Harvard University. See
-[LICENSE](https://github.com/KempnerInstitute/sgpu/blob/v0.1.0/LICENSE).
+[LICENSE](https://github.com/KempnerInstitute/sgpu/blob/v0.1.1/LICENSE).
